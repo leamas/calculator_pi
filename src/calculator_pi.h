@@ -51,7 +51,7 @@ class Dlg;
 
 #define CALCULATOR_TOOL_POSITION    -1          // Request default positioning of toolbar tool
 
-class calculator_pi : public opencpn_plugin_116
+class calculator_pi : public opencpn_plugin_121
 {
 public:
       calculator_pi(void *ppimgr);
@@ -88,18 +88,18 @@ public:
 	  wxBitmap m_panelBitmap;
 	  void				OnCalculatorDialogClose();
 	  bool              SaveConfig(void);
-	  
+
 	  bool              m_bshowhistory;
 	  bool              m_bshowhistoryB;
 	  bool              m_bshowhistoryP;
 
 private:
       Dlg               *m_pDialog;
-      void              SettingsPropagate(void);  
+      void              SettingsPropagate(void);
       wxFileConfig      *m_pconfig;
       wxWindow          *m_parent_window;
       bool              LoadConfig(void);
-      
+
 
       int               m_calculator_dialog_x, m_calculator_dialog_y,m_calculator_dialog_width,m_calculator_dialog_height;
       int               m_display_width, m_display_height;
@@ -108,15 +108,15 @@ private:
       int               m_Calculator_tool_id;
       int               m_CalculatorFX_tool_id;
       bool              m_bshowhelpB;
-      
+
       bool              m_bCalculateB;
       bool              m_bshowFunction;
-     
+
       //bool              m_bcapturehidden;
       bool              m_blogresults;
 
       int               m_iCalc_Reporting;
-      
+
       bool              m_bshowfunction_Open_CPN_BAR;
 	  bool			    m_bShowCalculator;
 	  bool			    m_bShowCalculatorFX;

@@ -60,7 +60,7 @@ extern "C" DECL_EXP void destroy_pi(opencpn_plugin* p)
 //---------------------------------------------------------------------------------------------------------
 
 calculator_pi::calculator_pi(void *ppimgr)
-      :opencpn_plugin_116(ppimgr)
+      :opencpn_plugin_121(ppimgr)
 {
     // Create the PlugIn icons
     initialize_images();
@@ -87,8 +87,16 @@ calculator_pi::calculator_pi(void *ppimgr)
     else
         wxLogWarning("Calculator panel icon has NOT been loaded");
 
-     m_bShowCalculator = false;
-	  
+    m_bShowCalculator = false;
+
+    std::shared_ptr<HostApi> host_api = std::move(GetHostApi());
+    auto api_121 = std::dynamic_pointer_cast<HostApi121>(host_api);
+    assert(api_121);
+    bool is_measure_active = api_121->IsMeasureActive(0);
+    wxLogMessage("is_measure_active: %s" ,
+                  is_measure_active ? "true" : "false");
+
+
 }
 
 int calculator_pi::Init(void)
@@ -115,11 +123,11 @@ int calculator_pi::Init(void)
 #ifdef CALCULATOR_USE_SVG
 	  m_Calculator_tool_id = InsertPlugInToolSVG(_T("Calculator"), _svg_calculator, _svg_calculator , _svg_calculator_toggled,
 		  wxITEM_CHECK, _("calculator"), _T(""), NULL, CALCULATOR_TOOL_POSITION, 0, this);
-	  
+
 #else
 	  m_Calculator_tool_id = InsertPlugInTool(_T(""), _img_calc, _img_calc, wxITEM_NORMAL,
 		  _("Calculator"), _T(""), NULL,
-		  CALCULATOR_TOOL_POSITION, 0, this);	  
+		  CALCULATOR_TOOL_POSITION, 0, this);
 #endif
 
       m_pDialog = NULL;
@@ -162,8 +170,8 @@ bool calculator_pi::DeInit(void)
 			SetToolbarItemState(m_Calculator_tool_id, m_bShowCalculator);
 			SaveConfig();
       }
-  
-      
+
+
       return true;
 }
 
@@ -232,8 +240,8 @@ void calculator_pi::OnToolbarToolCallback(int id)
     if(NULL == m_pDialog)
     {
         m_pDialog = new Dlg(m_parent_window, this);
-        //m_pDialog->set_Parentwindow(*m_parent_window);  
-		
+        //m_pDialog->set_Parentwindow(*m_parent_window);
+
 		this->SettingsPropagate();
 
         m_pDialog->set_Buttons();
@@ -249,23 +257,23 @@ void calculator_pi::OnToolbarToolCallback(int id)
         //printf("m_bcapturehidden: %s\n",(m_bcapturehidden)?"true":"false");
         printf("m_blogresults: %s\n",(m_blogresults)?"true":"false");*/
 
-		
+
 
         m_pDialog->plugin = this;
         m_pDialog->Move(wxPoint(m_calculator_dialog_x, m_calculator_dialog_y));
         m_pDialog->SetSize(wxSize(m_calculator_dialog_width, m_calculator_dialog_height));
-       
+
 	}
 
 	m_bShowCalculator = !m_bShowCalculator;
 
-	//    Toggle dialog? 
+	//    Toggle dialog?
 	if (m_bShowCalculator) {
 		m_pDialog->Show();
 	}
 	else {
 		m_pDialog->Hide();
-		if (!m_pDialog->m_pFunctiondialog == NULL) {
+		if (m_pDialog->m_pFunctiondialog) {
 			m_pDialog->m_pFunctiondialog->Hide();
 		}
 	}
@@ -273,7 +281,7 @@ void calculator_pi::OnToolbarToolCallback(int id)
 	// to actual status to ensure correct status upon toolbar rebuild
 	SetToolbarItemState(m_Calculator_tool_id, m_bShowCalculator);
 
-	
+
     #ifdef DEBUG
     printf("Toolbar ID: %i\n",id);
     printf("Toolbar ID (from init): %i and %i\n",m_Calculator_tool_id,m_CalculatorFX_tool_id);
@@ -305,7 +313,7 @@ bool calculator_pi::LoadConfig(void)
             m_iCalc_Reporting = pConf->Read ( _T ( "m_iCalc_Reporting" ), 1 );
             m_bshowhistoryP = pConf->Read ( _T ( "m_bshowhistoryP" ), 1 );
             m_bshowfunction_Open_CPN_BAR = pConf->Read ( _T ( "m_bshowfunction_Open_CPN_BAR" ), 1 );
-			
+
 			/*
             printf("Just got some results to the config file\n");
             printf("m_bshowhelpB: %s\n",(m_bshowhelpB)?"true":"false");
@@ -358,7 +366,7 @@ bool calculator_pi::SaveConfig(void)
             pConf->Write ( _T ( "m_blogresults" ),   m_blogresults );
 
             pConf->Write ( _T ( "m_iCalc_Reporting" ),   m_iCalc_Reporting );
-            
+
             pConf->Write ( _T ( "m_bshowfunction_Open_CPN_BAR" ),   m_bshowfunction_Open_CPN_BAR );
 
             /*
@@ -371,7 +379,7 @@ bool calculator_pi::SaveConfig(void)
             printf("m_blogresults: %s\n",(m_blogresults)?"true":"false");
             printf("m_iCalc_Reporting: %i\n",m_iCalc_Reporting);
 			*/
-            
+
 			return true;
       }
       else
@@ -410,7 +418,7 @@ void calculator_pi::ShowPreferencesDialog( wxWindow* parent )
 
 
             m_iCalc_Reporting= dialog->m_Calc_Reporting->GetCurrentSelection();
-            
+
 
 
             if (m_pDialog != NULL )
@@ -434,7 +442,7 @@ void calculator_pi::ShowPreferencesDialog( wxWindow* parent )
 void calculator_pi::SettingsPropagate(void){
             m_pDialog->SetMaxResults(m_iMaxResults);
             m_pDialog->setm_bshowhelpB(m_bshowhelpB);
-            
+
             m_pDialog->setm_bCalculateB(m_bCalculateB);
             m_pDialog->setm_bshowfunction(m_bshowFunction);
 
@@ -474,7 +482,7 @@ void calculator_pi::OnCalculatorDialogClose()
 
 	if (NULL != m_pDialog->m_pFunctiondialog)
 	{
-		m_pDialog->m_pFunctiondialog->Hide();		
+		m_pDialog->m_pFunctiondialog->Hide();
 	}
 
 	SaveConfig();
