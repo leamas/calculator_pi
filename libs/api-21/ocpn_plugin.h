@@ -7317,4 +7317,9 @@ public:
       const wxString &GUID);
 };
 
+class HostApi122 : public HostApi121 {
+public:
+   std::string Foo()  { return "Foo"; }
+};
+
 #endif  //_PLUGIN_H_

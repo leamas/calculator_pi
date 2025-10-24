@@ -96,6 +96,8 @@ calculator_pi::calculator_pi(void *ppimgr)
     wxLogMessage("is_measure_active: %s" ,
                   is_measure_active ? "true" : "false");
 
+    auto api_122 = std::dynamic_pointer_cast<HostApi122>(host_api);
+    if (api_122) wxLogMessage("Foo: %s", api_122->Foo().c_str());
 
 }
 
